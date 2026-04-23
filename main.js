@@ -1,21 +1,51 @@
 "use strict";
-import { data as countryData } from "./data.js";
 
 let displayCount = 12;
-let currentFiltered = [...countryData]; // initialise with full dataset
+let allCountries = []; // full dataset from API
+let currentFiltered = []; // current filtered view
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function getFormattedNames(arr) {
-  if (!arr || arr.length === 0) return "N/A";
-  return arr.map((item) => item.name).join(", ");
+async function fetchData() {
+  try {
+    const response = await fetch("http://localhost:3000/countries");
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    allCountries = data;
+    currentFiltered = [...data];
+    populateCountryCards(currentFiltered);
+  } catch (error) {
+    console.error("Error fetching countries data:", error);
+    displayMessage("Failed to load countries. Please try again.");
+  }
 }
 
 function displayMessage(message) {
-  document.getElementById(
-    "country-cards-container"
-  ).innerHTML = `<p id="error-message">${message}</p>`;
+  document.getElementById("country-cards-container").innerHTML =
+    `<p id="error-message">${message}</p>`;
   document.getElementById("show-more-btn").style.display = "none";
+}
+
+function getFormattedCurrencies(currencies) {
+  if (!currencies) return "N/A";
+  const codes = Object.keys(currencies);
+  if (codes.length === 0) return "N/A";
+  return codes.map((code) => currencies[code].name || "N/A").join(", ");
+}
+
+function getFormattedLanguage(languages) {
+  if (!languages) return "N/A";
+  const codes = Object.keys(languages);
+  if (codes.length === 0) return "N/A";
+  return codes
+    .map((code) => {
+      const lang = languages[code];
+      // some countries return language as object, others as string
+      return typeof lang === "string" ? lang : lang.name || "N/A";
+    })
+    .join(", ");
 }
 
 // ── Filtering ─────────────────────────────────────────────────────────────────
@@ -28,7 +58,7 @@ function filterData() {
     .value.trim();
 
   // Validation
-  const nameRegex = /^[a-zA-Z -]*$/;
+  const nameRegex = /^[a-zA-Z ,\-]*$/;
   if (!nameRegex.test(nameInput)) {
     displayMessage("Enter valid Country Name.");
     return;
@@ -38,13 +68,18 @@ function filterData() {
     return;
   }
 
-  // Filter
-  currentFiltered = countryData.filter((country) => {
+  // Filter from full API dataset — not local data.js
+  currentFiltered = allCountries.filter((country) => {
     const matchesName =
       nameInput === "" ||
-      country.name.official.toLowerCase().includes(nameInput.toLowerCase());
+      country.name.official.toLowerCase().includes(nameInput.toLowerCase()) ||
+      country.name.common.toLowerCase().includes(nameInput.toLowerCase());
+
     const matchesRegion =
-      regionFilter === "All Regions" || country.region === regionFilter;
+      regionFilter === "" ||
+      regionFilter === "All Regions" ||
+      country.region === regionFilter;
+
     const matchesPopulation =
       populationInput === "" || country.population >= Number(populationInput);
 
@@ -80,13 +115,13 @@ function countryCardHandler(country) {
     "&region=" +
     country.region +
     "&subRegion=" +
-    encodeURIComponent(country.subregion) +
+    encodeURIComponent(country.subregion || "N/A") +
     "&capital=" +
-    encodeURIComponent(country.capital) +
+    encodeURIComponent(country.capital ? country.capital.join(", ") : "N/A") +
     "&currencies=" +
-    encodeURIComponent(getFormattedNames(country.currencies)) +
+    encodeURIComponent(getFormattedCurrencies(country.currencies)) +
     "&languages=" +
-    encodeURIComponent(getFormattedNames(country.languages));
+    encodeURIComponent(getFormattedLanguage(country.languages));
 
   window.location.href = "details.html" + queryString;
 }
@@ -102,25 +137,20 @@ function populateCountryCards(countries) {
     const template = `
       <div class="country-card" style="cursor:pointer;">
         <div class="country-flag-container">
-          <img src="${country.flags.png}" alt="Flag of ${
-      country.name.official
-    }" class="country-flag">
+          <img src="${country.flags.png}" alt="Flag of ${country.name.official}" class="country-flag">
         </div>
         <h2>${country.name.official}</h2>
         <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
         <p><strong>Region:</strong> ${country.region}</p>
-        <p><strong>Capital:</strong> ${
-          country.capital ? country.capital : "N/A"
-        }</p>
+        <p><strong>Capital:</strong> ${country.capital ? country.capital[0] : "N/A"}</p>
       </div>
     `;
     container.insertAdjacentHTML("beforeend", template);
     container.lastElementChild.addEventListener("click", () =>
-      countryCardHandler(country)
+      countryCardHandler(country),
     );
   });
 
-  // Show or hide the button
   showMoreBtn.style.display =
     displayCount >= countries.length ? "none" : "block";
 }
@@ -137,4 +167,4 @@ document
   .addEventListener("click", showMoreHandler);
 
 // ── Initial Load ──────────────────────────────────────────────────────────────
-populateCountryCards(currentFiltered);
+document.addEventListener("DOMContentLoaded", fetchData);

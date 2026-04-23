@@ -1,0 +1,22 @@
+{
+  "name": "country-explorer",
+  "version": "1.0.0",
+  "description": "A simple two-page web application that displays country data sourced from a local JavaScript file. Users can filter countries by name, region, and population, and click any card to view detailed information about that country.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon server.js -e ejs,js,css,html,jpg,png,scss"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pasify/country-explorer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Pasify/country-explorer/issues"
+  },
+  "homepage": "https://github.com/Pasify/country-explorer#readme"
+}

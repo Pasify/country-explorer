@@ -1,6 +1,21 @@
 "use strict";
-import { data as countryData } from "./data.js";
+// import { data as countryData } from "./data.js";
 
+async function fetchData() {
+  try {
+    const response = await fetch("http://localhost:3000/countries");
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    console.log(`fetched data is: ${data}`);
+    populateCountryCards(data);
+  } catch (error) {
+    console.error("Error fetching countries data:", error);
+    throw error;
+  }
+}
+await fetchData();
 function filterData() {
   const searchInput = document.getElementById("search-input").value.trim();
   const regionFilter = document.getElementById("region-select").value;
@@ -8,7 +23,7 @@ function filterData() {
     .getElementById("population-input")
     .value.trim();
   let countryCardsContainer = document.getElementById(
-    "country-cards-container"
+    "country-cards-container",
   );
 
   function validateInputs(nameInput, populationInput) {
@@ -46,7 +61,7 @@ function filterData() {
 
   if (filtered.length === 0) {
     displayMessage(
-      "No countries found matching the search criteria. Please adjust your filters and try again."
+      "No countries found matching the search criteria. Please adjust your filters and try again.",
     );
   } else {
     populateCountryCards(filtered);
@@ -54,7 +69,7 @@ function filterData() {
 }
 function populateCountryCards(countries = [...countryData]) {
   let countryCardsContainer = document.getElementById(
-    "country-cards-container"
+    "country-cards-container",
   );
   let loopCounter = 0;
   countryCardsContainer.innerHTML = "";
@@ -71,8 +86,8 @@ function populateCountryCards(countries = [...countryData]) {
       <div class="country-card">
             <div class="country-flag-container" >
                 <img src="${country.flags.png}" alt="Flag of ${
-        country.name.official
-      }" class="country-flag">
+                  country.name.official
+                }" class="country-flag">
             </div>
             
             <h2>${country.name.official}</h2>
