@@ -1,6 +1,6 @@
 import http from "node:http";
 import { handleRequest } from "./controller.js";
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const server = http.createServer(handleRequest);
 server.listen(PORT, () => {
