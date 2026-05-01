@@ -74,7 +74,7 @@ export function getContentType(extName) {
 }
 export async function readAndServe(filePath, extname, res) {
   let decodedFilePath = decodeURIComponent(filePath);
-  console.log(decodedFilePath);
+  // console.log(decodedFilePath);
   if (!existsSync(filePath)) {
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("File not found");
